@@ -20,8 +20,8 @@ import java.util.Map;
  * element at inspection time; see the TASK-002 commit message for the full
  * inventory. The "Forgot your password?" control renders as a
  * {@code <p>} (not an {@code <a>}) inside {@code div.orangehrm-login-forgot}
- * - FR-001 only requires it to be visible, not clicked (AC4 navigation is
- * out of scope).
+ * - FR-001 only requires it to be visible. ENH-01 (EPMCDMETST-76055) adds
+ * click navigation on this same control; see {@link #clickForgotPassword()}.
  */
 public class LoginPage extends BasePage {
 
@@ -122,5 +122,13 @@ public class LoginPage extends BasePage {
     public String readInvalidCredentialsBannerText() {
         String raw = waitForVisible(INVALID_CREDENTIALS_BANNER_TEXT).getText();
         return raw == null ? "" : raw.trim().replaceAll("\\s+", " ");
+    }
+
+    /**
+     * ENH-01 (EPMCDMETST-76055)/R1: clicks the "Forgot your password?" control,
+     * triggering navigation to the Reset Password request page.
+     */
+    public void clickForgotPassword() {
+        waitForVisible(FORGOT_PASSWORD_LINK).click();
     }
 }
