@@ -4,6 +4,7 @@ import com.orangehrm.config.ConfigReader;
 import com.orangehrm.pages.LoginPage;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 
 import java.util.List;
 
@@ -47,5 +48,24 @@ public class LoginSteps {
     @Then("the Password field placeholder should read \"Password\"")
     public void thePasswordFieldPlaceholderShouldReadPassword() {
         assertEquals("Password", loginPage.getPasswordPlaceholder());
+    }
+
+    // ENH-01 / EPMCDMETST-75619
+    @When("the user attempts to login with username {string} and password {string}")
+    public void theUserAttemptsToLoginWithUsernameAndPassword(String username, String password) {
+        loginPage.submitCredentials(username, password);
+    }
+
+    // ENH-01 / EPMCDMETST-75619 (per approved scope: URL contains /auth/login only)
+    @Then("the user should remain on the login page")
+    public void theUserShouldRemainOnTheLoginPage() {
+        assertTrue("Expected to remain on /auth/login after invalid login attempt, but URL did not match.",
+            loginPage.isOnLoginUrl());
+    }
+
+    // ENH-01 / EPMCDMETST-75619
+    @Then("the error message {string} should be displayed")
+    public void theErrorMessageShouldBeDisplayed(String expectedMessage) {
+        assertEquals(expectedMessage, loginPage.readInvalidCredentialsBannerText());
     }
 }

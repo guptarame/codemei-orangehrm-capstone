@@ -33,6 +33,9 @@ public class LoginPage extends BasePage {
     private static final By FORGOT_PASSWORD_LINK = By.className("orangehrm-login-forgot-header");
     private static final By FOOTER = By.className("orangehrm-login-footer");
 
+    // ENH-01 - starting locator from approved Design (adjust only if AUT differs)
+    private static final By INVALID_CREDENTIALS_BANNER_TEXT = By.cssSelector(".oxd-alert-content-text");
+
     /**
      * Short per-control visibility wait used only by
      * {@link #findMissingLoginControls()}. Deliberately shorter than the
@@ -113,5 +116,11 @@ public class LoginPage extends BasePage {
      */
     public boolean isOnLoginUrl() {
         return waitForUrlContains("/auth/login");
+    }
+
+    /** ENH-01: waits for the invalid-credentials banner text element to be visible and returns its normalized text. */
+    public String readInvalidCredentialsBannerText() {
+        String raw = waitForVisible(INVALID_CREDENTIALS_BANNER_TEXT).getText();
+        return raw == null ? "" : raw.trim().replaceAll("\\s+", " ");
     }
 }
