@@ -1,0 +1,111 @@
+name: UI BDD Tests (OrangeHRM)
+
+on:
+  pull_request:
+    branches: ["**"]
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+  schedule:
+    # Nightly at 02:30 UTC - redundant with the quarantine job's per-push
+    # run, but kept so the defect is still tracked on a quiet repo with no
+    # pushes. Adjust as needed.
+    - cron: "30 2 * * *"
+
+concurrency:
+  group: ui-bdd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate-not-quarantine:
+    name: "Gate: Cucumber (not @quarantine)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      BASE_URL: ${{ vars.BASE_URL || 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login' }}
+      LOGIN_USERNAME: ${{ vars.LOGIN_USERNAME || 'Admin' }}
+      LOGIN_PASSWORD: ${{ vars.LOGIN_PASSWORD || 'admin123' }}
+      HEADLESS: "true"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Show tool versions
+        run: |
+          java -version
+          mvn -version
+          google-chrome --version || true
+
+      - name: Run tests (exclude quarantine)
+        run: |
+          mvn -B clean test \
+            -Dcucumber.filter.tags="not @quarantine" \
+            -Dbase.url="${BASE_URL}" \
+            -Dlogin.username="${LOGIN_USERNAME}" \
+            -Dlogin.password="${LOGIN_PASSWORD}" \
+            -Dheadless="${HEADLESS}"
+
+      - name: Upload test artifacts (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-not-quarantine-artifacts
+          if-no-files-found: warn
+          path: |
+            target/cucumber-reports/**
+            target/surefire-reports/**
+
+  quarantine:
+    name: "Quarantine: Cucumber (@quarantine) (non-gating)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [gate-not-quarantine]
+    # Runs on every push/PR too (not gating - see continue-on-error below),
+    # plus the nightly schedule and manual dispatch, so the tracked app
+    # defect (EPMCDMETST-74336) stays visible on every change.
+    continue-on-error: true
+
+    env:
+      BASE_URL: ${{ vars.BASE_URL || 'https://opensource-demo.orangehrmlive.com/web/index.php/auth/login' }}
+      LOGIN_USERNAME: ${{ vars.LOGIN_USERNAME || 'Admin' }}
+      LOGIN_PASSWORD: ${{ vars.LOGIN_PASSWORD || 'admin123' }}
+      HEADLESS: "true"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Run quarantine tests (may fail; tracked by EPMCDMETST-74336)
+        run: |
+          mvn -B clean test \
+            -Dcucumber.filter.tags="@quarantine" \
+            -Dbase.url="${BASE_URL}" \
+            -Dlogin.username="${LOGIN_USERNAME}" \
+            -Dlogin.password="${LOGIN_PASSWORD}" \
+            -Dheadless="${HEADLESS}"
+
+      - name: Upload test artifacts (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quarantine-artifacts
+          if-no-files-found: warn
+          path: |
+            target/cucumber-reports/**
+            target/surefire-reports/**
