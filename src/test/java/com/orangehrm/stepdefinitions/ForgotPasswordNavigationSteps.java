@@ -6,6 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -38,5 +39,23 @@ public class ForgotPasswordNavigationSteps {
     @Then("the \"Reset Password\" page title should be displayed")
     public void theResetPasswordPageTitleShouldBeDisplayed() {
         assertEquals("Reset Password", resetPasswordPage.getTitleText());
+    }
+
+    @Then("the Forgot your password link text should read \"Forgot your password?\"")
+    public void theForgotYourPasswordLinkTextShouldReadForgotYourPassword() {
+        assertEquals("Forgot your password?", loginPage.getForgotPasswordLinkText());
+    }
+
+    @Then("the Forgot your password link should not be hidden from assistive technology")
+    public void theForgotYourPasswordLinkShouldNotBeHiddenFromAssistiveTechnology() {
+        String ariaHidden = loginPage.getForgotPasswordLinkAriaHidden();
+        assertFalse("Expected Forgot Password link not to be aria-hidden=\"true\".",
+            ariaHidden != null && ariaHidden.trim().equalsIgnoreCase("true"));
+    }
+
+    @Then("the Forgot your password link should be reachable via keyboard Tab navigation")
+    public void theForgotYourPasswordLinkShouldBeReachableViaKeyboardTabNavigation() {
+        assertTrue("Expected the Forgot Password link to receive keyboard focus via Tab navigation.",
+            loginPage.isForgotPasswordLinkReachableViaTab(15));
     }
 }
