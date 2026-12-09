@@ -2,7 +2,9 @@ package com.orangehrm.pages;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -132,6 +134,42 @@ public class LoginPage extends BasePage {
      */
     public void clickForgotPassword() {
         waitForVisible(FORGOT_PASSWORD_LINK).click();
+    }
+
+    /** ENH-04 (EPMCDMETST-77671)/AC1: the Forgot Password control's visible text, trimmed. */
+    public String getForgotPasswordLinkText() {
+        String raw = waitForVisible(FORGOT_PASSWORD_LINK).getText();
+        return raw == null ? "" : raw.trim();
+    }
+
+    /** ENH-04 (EPMCDMETST-77671)/AC4: the control's {@code aria-hidden} attribute, or {@code null} if absent. */
+    public String getForgotPasswordLinkAriaHidden() {
+        return waitForVisible(FORGOT_PASSWORD_LINK).getDomAttribute("aria-hidden");
+    }
+
+    /**
+     * ENH-04 (EPMCDMETST-77671)/AC2: walks Tab focus from the page body up to
+     * {@code maxTabs} times and reports whether the Forgot Password control
+     * ever becomes {@code document.activeElement}. Confirmed via a live spike
+     * (2026-12-09) that it renders as a plain {@code <p>} with no
+     * {@code tabindex}/{@code role}, so it is expected to never be reached -
+     * see the {@code @quarantine} scenario in
+     * {@code forgot_password_navigation.feature} that exercises this.
+     */
+    public boolean isForgotPasswordLinkReachableViaTab(int maxTabs) {
+        WebElement link = waitForVisible(FORGOT_PASSWORD_LINK);
+        WebElement body = driver.findElement(By.tagName("body"));
+        body.click();
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        Actions actions = new Actions(driver);
+        for (int i = 0; i < maxTabs; i++) {
+            actions.sendKeys(Keys.TAB).perform();
+            Boolean isActive = (Boolean) js.executeScript("return document.activeElement === arguments[0];", link);
+            if (Boolean.TRUE.equals(isActive)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

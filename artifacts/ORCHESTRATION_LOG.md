@@ -58,3 +58,49 @@ Append-only record of WF2-Codemie-Capstone pipeline runs (development -> code-re
 ### Outcome
 
 **All WF2-Codemie-Capstone pipeline stages complete: development -> code-review -> test-validation -> deployment -> documentation/closure.** PR #3 merged to `master`.
+
+## 2026-12-09 18:21 UTC - ENH-04: Add Forgot Password link text/a11y coverage (EPMCDMETST-77671)
+
+- **PR:** https://github.com/guptarame/codemei-orangehrm-capstone/pull/4
+- **Branch:** `test/ENH-04-forgot-password-link-a11y` -> `master`
+- **Tag:** `@ENH-04 @EPMCDMETST-77671` (approved enhancement; Confluence pages 32211022 / 32145521 / 32178266)
+- **Risk level:** Low - test-only change, no application/production code, no config changes, no breaking changes. One new scenario is `@quarantine` by design.
+
+### Changes made
+
+| File | Change |
+|---|---|
+| `src/test/java/com/orangehrm/pages/LoginPage.java` | Added `getForgotPasswordLinkText()`, `getForgotPasswordLinkAriaHidden()`, `isForgotPasswordLinkReachableViaTab(int)` |
+| `src/test/java/com/orangehrm/stepdefinitions/ForgotPasswordNavigationSteps.java` | Added 3 new step definitions (assertions/orchestration only) |
+| `src/test/resources/features/forgot_password_navigation.feature` | Added 2 new scenarios (1 passing, 1 `@quarantine`); fixed an accidental text corruption in the feature description ("So tan start..." -> "So that I can start...") introduced outside this change |
+
+### Actions performed
+
+1. **Development:** Jira EPMCDMETST-77671 (ENH-04) approved AC2 ("link reachable via keyboard Tab navigation") for the existing, already-partially-tested "Forgot your password?" control. A live Selenium spike against the real demo site confirmed the control is a plain `<p>` with no `tabindex`/`role` - it never receives focus via a 15-step Tab walk or a direct JS `.focus()` call. AC1 (exact text) and AC4 (not `aria-hidden`) were confirmed true and implemented as a normal passing scenario. AC2 was implemented as a new `@quarantine`-tagged scenario (same convention as the existing `logout.feature` block for EPMCDMETST-74336), verified to actually fail when run - a real, live-exercised signal, not dead code. The Enter-key-activation idea from an earlier draft was dropped entirely since focus can never be reached.
+2. **Code review** (orangehrm-code-review-assistant): verdict CHANGES REQUESTED, addressed:
+   - Hardened `isForgotPasswordLinkReachableViaTab` to compare focus via in-page JS identity (`document.activeElement === arguments[0]`) instead of `WebElement.equals()` against a JS-returned `Object`, and switched to `Actions.sendKeys(TAB)` instead of `body.sendKeys(TAB)`. Re-verified against the live app: result unchanged (link still unreachable, as expected) - confirms the original result wasn't a false negative, but removes a theoretical cross-proxy equality risk for future reuse.
+   - Improved the `aria-hidden` assertion message to include the actual value.
+   - Declined one suggestion (trim the page-object Javadoc's defect narrative) since narrative, dated, spike-referencing Javadoc is this repo's existing convention throughout `LoginPage`/`BasePage`.
+   - Noted as a non-issue: the reviewer flagged the new scenarios having no `Given` step, but the feature file's `Background` block (unchanged, outside the diff hunk it saw) already supplies `Given the user is on the OrangeHRM login page` for every scenario.
+3. **Test validation** (orangehrm-test-validation-assistant): verdict PASS, proceed. Evidence: full gating suite `not @quarantine` -> 7 Scenarios (7 passed), 25 Steps (25 passed); isolated `@ENH-04 and not @quarantine` run 3x -> 3/3 passed; isolated `@quarantine and @ENH-04` run 3x -> 3/3 failed with the identical assertion each time (confirming the quarantined check is a consistent, repeatable defect signal, not flakiness).
+4. **Deployment** (this entry): PR #4 description was already standardized at creation time; this log entry added.
+
+### Test evidence
+
+| Run | Command | Result |
+|---|---|---|
+| Full gating suite | `mvn test -Dcucumber.filter.tags="not @quarantine"` | 7 Scenarios (7 passed), 25 Steps (25 passed) |
+| Isolated gating-scenario check x3 | `mvn test -Dcucumber.filter.tags="@ENH-04 and not @quarantine"` | 3/3 runs passed (1 Scenario / 3 Steps each) |
+| Isolated quarantine-scenario check x3 | `mvn test -Dcucumber.filter.tags="@quarantine and @ENH-04"` | 3/3 runs failed identically (1 Scenario / 1 Step, same assertion each time) |
+
+### Known limitations
+
+- AC2 (keyboard reachability) is a real, confirmed accessibility defect on the live demo site, not a test issue. Quarantined per repo convention; remove the tag only when the control becomes genuinely keyboard-focusable and reruns confirm it.
+
+### Release / Merge
+
+- **Status:** OPEN - not yet merged, awaiting sign-off.
+
+### Outcome
+
+**WF2-Codemie-Capstone pipeline stages complete through deployment: development -> code-review -> test-validation -> deployment (this entry).** Documentation/closure pending merge, same gate as PR #3 hit.
