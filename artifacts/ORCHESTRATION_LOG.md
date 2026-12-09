@@ -99,8 +99,19 @@ Append-only record of WF2-Codemie-Capstone pipeline runs (development -> code-re
 
 ### Release / Merge
 
-- **Status:** OPEN - not yet merged, awaiting sign-off.
+- **Status:** MERGED
+- **Merge commit:** `9815b826d30e552444a2efd13fe6627aad49f97e`
+- **Merged at:** 2026-12-09T18:31:54Z
+- **Method:** merge commit (fast-forward), head branch deleted after merge
+- **CI:** `Gate: Cucumber (not @quarantine)` passed on both pushes; `Quarantine: Cucumber (@quarantine) (non-gating)` failed as expected (now covers both the pre-existing EPMCDMETST-74336 logout defect and this change's new ENH-04 keyboard-reachability defect) - non-gating, `continue-on-error: true` by design.
+
+### Documentation / Closure
+
+- Jira Story: EPMCDMETST-77671 (ENH-04 - Forgot Password Link Validation, approved).
+- Confluence Plan & Design: Enhancement (32211022), Implementation Plan (32145521), Architecture Design (32178266).
+- Developer unit tests: N/A - this is an E2E BDD change; no unit-test layer involved.
+- All other sections (requirement, implementation, files changed, code review, QA/test evidence, known limitations) are recorded above.
 
 ### Outcome
 
-**WF2-Codemie-Capstone pipeline stages complete through deployment: development -> code-review -> test-validation -> deployment (this entry).** Documentation/closure pending merge, same gate as PR #3 hit.
+**All WF2-Codemie-Capstone pipeline stages complete: development -> code-review -> test-validation -> deployment -> documentation/closure.** PR #4 merged to `master`.
