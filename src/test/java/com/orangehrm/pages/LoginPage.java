@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -160,10 +161,11 @@ public class LoginPage extends BasePage {
         WebElement body = driver.findElement(By.tagName("body"));
         body.click();
         JavascriptExecutor js = (JavascriptExecutor) driver;
+        Actions actions = new Actions(driver);
         for (int i = 0; i < maxTabs; i++) {
-            body.sendKeys(Keys.TAB);
-            Object active = js.executeScript("return document.activeElement;");
-            if (link.equals(active)) {
+            actions.sendKeys(Keys.TAB).perform();
+            Boolean isActive = (Boolean) js.executeScript("return document.activeElement === arguments[0];", link);
+            if (Boolean.TRUE.equals(isActive)) {
                 return true;
             }
         }

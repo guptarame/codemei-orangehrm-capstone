@@ -49,7 +49,7 @@ public class ForgotPasswordNavigationSteps {
     @Then("the Forgot your password link should not be hidden from assistive technology")
     public void theForgotYourPasswordLinkShouldNotBeHiddenFromAssistiveTechnology() {
         String ariaHidden = loginPage.getForgotPasswordLinkAriaHidden();
-        assertFalse("Expected Forgot Password link not to be aria-hidden=\"true\".",
+        assertFalse("Expected Forgot Password link not to be aria-hidden=\"true\", but aria-hidden was: " + ariaHidden,
             ariaHidden != null && ariaHidden.trim().equalsIgnoreCase("true"));
     }
 
