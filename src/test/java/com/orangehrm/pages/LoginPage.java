@@ -1,6 +1,8 @@
 package com.orangehrm.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebElement;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -130,5 +132,38 @@ public class LoginPage extends BasePage {
      */
     public void clickForgotPassword() {
         waitForVisible(FORGOT_PASSWORD_LINK).click();
+    }
+
+    /**
+     * Dispatches a real {@code paste} {@code ClipboardEvent} (with a
+     * {@code DataTransfer} carrying {@code text}) at the Password field,
+     * then - only if nothing on the page called {@code preventDefault()} on
+     * it - inserts {@code text} via the input's native value setter so a
+     * Vue/React-style controlled input picks it up. This exercises the same
+     * event path a real OS-level paste would hit (so an existing
+     * paste-blocking handler would still be honored) without depending on
+     * the OS clipboard or a focused desktop session, which a headless CI
+     * runner (no X11/Toolkit) does not have.
+     */
+    public void pasteIntoPasswordField(String text) {
+        WebElement passwordField = waitForVisible(PASSWORD_INPUT);
+        ((JavascriptExecutor) driver).executeScript(
+            "var el = arguments[0], text = arguments[1];"
+                + "el.focus();"
+                + "var dataTransfer = new DataTransfer();"
+                + "dataTransfer.setData('text/plain', text);"
+                + "var pasteEvent = new ClipboardEvent('paste', {clipboardData: dataTransfer, bubbles: true, cancelable: true});"
+                + "var notBlocked = el.dispatchEvent(pasteEvent);"
+                + "if (notBlocked) {"
+                + "  var nativeValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;"
+                + "  nativeValueSetter.call(el, text);"
+                + "  el.dispatchEvent(new Event('input', {bubbles: true}));"
+                + "}",
+            passwordField, text);
+    }
+
+    /** The Password field's live {@code value} property (not the static HTML attribute) after typing or pasting. */
+    public String getPasswordFieldValue() {
+        return readProperty(PASSWORD_INPUT, "value");
     }
 }
