@@ -41,6 +41,20 @@ Append-only record of WF2-Codemie-Capstone pipeline runs (development -> code-re
 - The live demo AUT (`opensource-demo.orangehrmlive.com`) occasionally produces a transient renderer/navigation timeout on first page load, unrelated to this change. No retry/quarantine mitigation was added as part of this PR since it predates this change and did not recur across 4 runs; worth a separate follow-up if it becomes frequent.
 - No Jira ticket exists for `@TS_LOG_003` by design (base-behavior verification, not a new enhancement).
 
+### Release / Merge
+
+- **Status:** MERGED
+- **Merge commit:** `2546677ade97232ce46892f1766b0292bc156407`
+- **Merged at:** 2026-12-09T17:23:30Z
+- **Method:** merge commit (fast-forward), head branch deleted after merge
+
+### Documentation / Closure
+
+- Jira Story / Epic: N/A by design (internal `@TS_LOG_003` tag, no approved-enhancement ticket - see "Ticket / Traceability" above).
+- Confluence Plan & Design: N/A - not applicable for this change (no Jira-backed enhancement).
+- Developer unit tests: N/A - this is an E2E BDD change; no unit-test layer involved.
+- All other sections (requirement, implementation, files changed, code review, QA/test evidence, known limitations) are recorded above.
+
 ### Outcome
 
-**Merged pipeline stages complete: development -> code-review -> test-validation -> deployment (this entry).** Documentation stage pending. PR #3 not yet merged - awaiting final sign-off.
+**All WF2-Codemie-Capstone pipeline stages complete: development -> code-review -> test-validation -> deployment -> documentation/closure.** PR #3 merged to `master`.
