@@ -144,10 +144,15 @@ public class LoginPage extends BasePage {
      * paste-blocking handler would still be honored) without depending on
      * the OS clipboard or a focused desktop session, which a headless CI
      * runner (no X11/Toolkit) does not have.
+     *
+     * @return {@code true} if the paste event was not blocked (no handler
+     *     called {@code preventDefault()}), {@code false} if it was -
+     *     the step layer asserts this directly instead of inferring it
+     *     from the resulting field value.
      */
-    public void pasteIntoPasswordField(String text) {
+    public boolean pasteIntoPasswordField(String text) {
         WebElement passwordField = waitForVisible(PASSWORD_INPUT);
-        ((JavascriptExecutor) driver).executeScript(
+        return (Boolean) ((JavascriptExecutor) driver).executeScript(
             "var el = arguments[0], text = arguments[1];"
                 + "el.focus();"
                 + "var dataTransfer = new DataTransfer();"
@@ -158,7 +163,8 @@ public class LoginPage extends BasePage {
                 + "  var nativeValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;"
                 + "  nativeValueSetter.call(el, text);"
                 + "  el.dispatchEvent(new Event('input', {bubbles: true}));"
-                + "}",
+                + "}"
+                + "return notBlocked;",
             passwordField, text);
     }
 

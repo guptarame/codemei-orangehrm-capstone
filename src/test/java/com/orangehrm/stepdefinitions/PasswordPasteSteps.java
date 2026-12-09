@@ -5,6 +5,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Binds the password-paste scenario to {@code pages.LoginPage}. Contains
@@ -17,7 +18,8 @@ public class PasswordPasteSteps {
 
     @When("the user pastes {string} into the Password field")
     public void theUserPastesIntoThePasswordField(String password) {
-        loginPage.pasteIntoPasswordField(password);
+        assertTrue("Paste event was blocked (a preventDefault() handler intercepted it)",
+            loginPage.pasteIntoPasswordField(password));
     }
 
     @Then("the Password field value should be {string}")

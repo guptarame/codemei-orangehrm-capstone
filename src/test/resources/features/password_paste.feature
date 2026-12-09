@@ -13,5 +13,5 @@ Feature: Password field paste behavior on the OrangeHRM login page
   # paste is expected to populate the field like any standard input.
   @TS_LOG_003 @regression @password-paste
   Scenario: Pasting a password into the Password field is allowed
-    When the user pastes "P@ssw0rd!2026" into the Password field
-    Then the Password field value should be "P@ssw0rd!2026"
+    When the user pastes "dummy-paste-test-value" into the Password field
+    Then the Password field value should be "dummy-paste-test-value"
