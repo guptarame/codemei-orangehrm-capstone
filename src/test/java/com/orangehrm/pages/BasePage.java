@@ -69,6 +69,11 @@ public abstract class BasePage {
         return waitForVisible(locator).getDomAttribute(attributeName);
     }
 
+    /** Waits for {@code locator} to be visible, then reads its {@code propertyName} live DOM property (e.g. an input's current {@code value}, unlike the static HTML attribute). */
+    protected String readProperty(By locator, String propertyName) {
+        return waitForVisible(locator).getDomProperty(propertyName);
+    }
+
     /**
      * Waits up to the configured default {@code explicit.wait} for the current URL to
      * contain {@code fragment}, then returns {@code true} - or {@code false} if it
